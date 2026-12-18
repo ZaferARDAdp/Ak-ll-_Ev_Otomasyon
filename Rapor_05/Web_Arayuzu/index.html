@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Zafer IoT • Akıllı Klima & Sensör Kontrol Merkezi</title>
+
+  <!-- PWA & Mobile Icons -->
+  <meta name="theme-color" content="#090d16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #070a12;
+      --card-bg: rgba(16, 24, 40, 0.72);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover-border: rgba(56, 189, 248, 0.35);
+
+      --cyan: #00f2fe;
+      --blue: #38bdf8;
+      --indigo: #6366f1;
+      --violet: #a855f7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(at 10% 20%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+        radial-gradient(at 90% 10%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 80%, rgba(16, 185, 129, 0.08) 0px, transparent 60%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: var(--text-primary);
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ========================================= */
+    /* HEADER SECTION                            */
+    /* ========================================= */
+    header {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.45);
+    }
+
+    .brand-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .status-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .pill-dot.offline {
+      background: var(--rose);
+      box-shadow: 0 0 10px var(--rose);
+    }
+
+    .pill-dot.pulse {
+      animation: pulse-ring 2s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      }
+
+      70% {
+        transform: scale(1.15);
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+      }
+
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+
+    /* ========================================= */
+    /* DASHBOARD GRID                            */
+    /* ========================================= */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-hover-border);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-title-group h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-title-group span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .badge.active {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge.inactive {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .badge.warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* ========================================= */
+    /* 1. KLİMA POWER HERO CARD                  */
+    /* ========================================= */
+    .klima-card {
+      grid-column: span 1;
+    }
+
+    @media (min-width: 1024px) {
+      .klima-card {
+        grid-column: span 2;
+      }
+    }
+
+    .klima-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 10px 0;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .power-btn-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .power-btn {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      color: var(--text-muted);
+      font-size: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .power-btn::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.1);
+      transition: all 0.4s ease;
+    }
+
+    .power-btn.on {
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      color: #fff;
+      box-shadow: 0 0 35px rgba(0, 242, 254, 0.6), 0 0 70px rgba(0, 242, 254, 0.25);
+      transform: scale(1.04);
+    }
+
+    .power-btn.on::before {
+      border: 2px solid rgba(0, 242, 254, 0.6);
+      animation: rotate-ring 12s linear infinite;
+    }
+
+    @keyframes rotate-ring {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .power-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .power-status-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .klima-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 240px;
+    }
+
+    .meta-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meta-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .meta-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    /* Animated Breeze Waves */
+    .breeze-waves {
+      display: flex;
+      gap: 6px;
+      height: 20px;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .breeze-waves.active {
+      opacity: 1;
+    }
+
+    .breeze-bar {
+      width: 4px;
+      background: var(--cyan);
+      border-radius: 999px;
+      animation: breeze 1.2s infinite ease-in-out;
+    }
+
+    .breeze-bar:nth-child(1) {
+      height: 10px;
+      animation-delay: 0.1s;
+    }
+
+    .breeze-bar:nth-child(2) {
+      height: 18px;
+      animation-delay: 0.2s;
+    }
+
+    .breeze-bar:nth-child(3) {
+      height: 14px;
+      animation-delay: 0.3s;
+    }
+
+    .breeze-bar:nth-child(4) {
+      height: 20px;
+      animation-delay: 0.4s;
+    }
+
+    .breeze-bar:nth-child(5) {
+      height: 12px;
+      animation-delay: 0.5s;
+    }
+
+    @keyframes breeze {
+
+      0%,
+      100% {
+        transform: scaleY(0.4);
+        opacity: 0.4;
+      }
+
+      50% {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      color: #fff;
+    }
+
+    .btn-on {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-on:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-off {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      box-shadow: 0 4px 15px rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-off:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(244, 63, 94, 0.45);
+    }
+
+    .btn-toggle {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.45);
+    }
+
+    /* ========================================= */
+    /* 2. TOF LAZER MESAFE SENSÖRÜ CARD          */
+    /* ========================================= */
+    .distance-hero {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 10px 0 6px;
+    }
+
+    .distance-number {
+      font-family: 'Outfit', sans-serif;
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+      text-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+    }
+
+    .distance-unit {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .distance-mm {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-left: 8px;
+    }
+
+    /* Radar Track Bar */
+    .track-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .track-zones {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .track-bar {
+      height: 16px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Zone Color Highlights */
+    .zone-close {
+      position: absolute;
+      left: 0;
+      width: 20%;
+      /* 0 - 10 cm */
+      height: 100%;
+      background: rgba(16, 185, 129, 0.35);
+      border-right: 1px dashed rgba(16, 185, 129, 0.6);
+    }
+
+    .zone-far {
+      position: absolute;
+      left: 40%;
+      width: 30%;
+      /* 20 - 35 cm */
+      height: 100%;
+      background: rgba(244, 63, 94, 0.35);
+      border-left: 1px dashed rgba(244, 63, 94, 0.6);
+      border-right: 1px dashed rgba(244, 63, 94, 0.6);
+    }
+
+    .track-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: #fff;
+      border-radius: 999px;
+      box-shadow: 0 0 12px #fff, 0 0 20px var(--cyan);
+      transition: left 0.2s cubic-bezier(0.1, 0.8, 0.3, 1);
+      left: 0%;
+    }
+
+    .gesture-detector-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .gesture-icon-big {
+      font-size: 28px;
+    }
+
+    .gesture-info h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .gesture-info p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ========================================= */
+    /* 3. SHT3X SICAKLIK & NEM CARD              */
+    /* ========================================= */
+    .climate-row {
+      display: flex;
+      gap: 16px;
+      margin: 10px 0;
+    }
+
+    .climate-item {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .climate-title {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .climate-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .climate-threshold-card {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .threshold-txt {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .threshold-badge {
+      background: var(--amber);
+      color: #000;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* ========================================= */
+    /* 4. CANLI ETKİNLİK GÜNLÜĞÜ (EVENT LOG)     */
+    /* ========================================= */
+    .log-container {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .log-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .log-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+    }
+
+    .log-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .log-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 60px;
+    }
+
+    .log-icon {
+      font-size: 16px;
+    }
+
+    .log-text {
+      flex: 1;
+      color: var(--text-secondary);
+    }
+
+    /* ========================================= */
+    /* FOOTER & MOBILE QR                        */
+    /* ========================================= */
+    footer {
+      text-align: center;
+      padding: 10px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .network-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--cyan);
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      padding: 4px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <header>
+      <div class="brand-box">
+        <div class="brand-icon">❄️</div>
+        <div class="brand-text">
+          <h1>Zafer IoT • Akıllı İklimlendirme</h1>
+          <p>ESP32-C6 (Klima IR) & NodeMCU (Lazer Mesafe & SHT3x)</p>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <div class="pill">
+          <div class="pill-dot" id="esp32-dot"></div>
+          <span>ESP32-C6: <strong id="esp32-ip-text">ESP32_IP_ADRESI</strong></span>
+        </div>
+        <div class="pill">
+          <div class="pill-dot" id="nodemcu-dot"></div>
+          <span>NodeMCU: <strong id="nodemcu-status-text">Bağlı (COM3)</strong></span>
+        </div>
+        <div class="pill">
+          <span style="color: var(--cyan);">📶 WIFI_ADI</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD GRID -->
+    <div class="dashboard-grid">
+
+      <!-- CARD 1: KLİMA IR KONTROL MERKEZİ (HERO) -->
+      <div class="card klima-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon">⚡</div>
+            <div>
+              <h2>Klima IR Kontrol Ünitesi</h2>
+              <span>ESP32-C6 Donanım Tetikleyici (GPIO 15)</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div class="breeze-waves" id="breeze-waves">
+              <div class="breeze-bar"></div>
+              <div class="breeze-bar"></div>
+              <div class="breeze-bar"></div>
+              <div class="breeze-bar"></div>
+              <div class="breeze-bar"></div>
+            </div>
+            <span class="badge inactive" id="klima-badge">KAPALI</span>
+          </div>
+        </div>
+
+        <div class="klima-main">
+          <div class="power-btn-container">
+            <button class="power-btn" id="power-toggle-btn" onclick="sendKlima('toggle')">⏻</button>
+            <div class="power-status-text" id="power-status-txt">KLİMA KAPALI</div>
+          </div>
+
+          <div class="klima-meta">
+            <div class="meta-box">
+              <span class="meta-label">Otomasyon Kuralı</span>
+              <span class="meta-val" style="color: var(--emerald);">Sıcaklık > 25°C & Jest</span>
+            </div>
+            <div class="meta-box">
+              <span class="meta-label">Yakın Jest Kuralı</span>
+              <span class="meta-val">&lt; 10 cm &rarr; AÇ</span>
+            </div>
+            <div class="meta-box">
+              <span class="meta-label">Uzak Jest Kuralı</span>
+              <span class="meta-val">20 - 35 cm &rarr; KAPAT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-on" onclick="sendKlima('1')">⚡ Klimayı AÇ (1)</button>
+          <button class="btn btn-off" onclick="sendKlima('0')">🛑 Klimayı KAPAT (0)</button>
+          <button class="btn btn-toggle" onclick="sendKlima('toggle')">🔄 Durum Değiştir</button>
+        </div>
+      </div>
+
+      <!-- CARD 2: VL53L0X TOF LAZER MESAFE SENSÖRÜ -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon">📏</div>
+            <div>
+              <h2>ToF Lazer Mesafe & Radar</h2>
+              <span>VL53L0X Lazer Sensörü (NodeMCU I2C)</span>
+            </div>
+          </div>
+          <span class="badge active" id="gesture-badge">Canlı Radar</span>
+        </div>
+
+        <div class="distance-hero">
+          <span class="distance-number" id="dist-number">4.0</span>
+          <span class="distance-unit">cm</span>
+          <span class="distance-mm" id="dist-mm">(40 mm)</span>
+        </div>
+
+        <div class="track-container">
+          <div class="track-zones">
+            <span style="color: var(--emerald);">🟢 0 - 10 cm (AÇ)</span>
+            <span>Nötr</span>
+            <span style="color: var(--rose);">🔴 20 - 35 cm (KAPAT)</span>
+            <span>40+ cm</span>
+          </div>
+          <div class="track-bar">
+            <div class="zone-close"></div>
+            <div class="zone-far"></div>
+            <div class="track-pointer" id="track-pointer"></div>
+          </div>
+        </div>
+
+        <div class="gesture-detector-box" id="gesture-box">
+          <div class="gesture-icon-big" id="gesture-icon">✋</div>
+          <div class="gesture-info">
+            <h3 id="gesture-title">Yakın El Algılandı (&lt; 10 cm)</h3>
+            <p id="gesture-desc">Klima açma komutu tetikleme bölgesinde.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: SHT3X SICAKLIK & NEM -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon">🌡️</div>
+            <div>
+              <h2>Sıcaklık & Nem Seviyesi</h2>
+              <span>SHT3x Yüksek Hassasiyetli Sensör</span>
+            </div>
+          </div>
+          <span class="badge warning" id="temp-alert-badge">Eşik Kontrolü</span>
+        </div>
+
+        <div class="climate-row">
+          <div class="climate-item">
+            <div class="climate-title">🌡️ Sıcaklık</div>
+            <div class="climate-val" id="temp-val">28.8 <span
+                style="font-size: 18px; color: var(--text-secondary);">°C</span></div>
+          </div>
+          <div class="climate-item">
+            <div class="climate-title">💧 Bağıl Nem</div>
+            <div class="climate-val" id="hum-val">44.2 <span
+                style="font-size: 18px; color: var(--text-secondary);">%</span></div>
+          </div>
+        </div>
+
+        <div class="climate-threshold-card">
+          <div class="threshold-txt">
+            <strong>Otomatik Soğutma Eşiği:</strong>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+              25.0 °C üzerine çıkınca klima kendiliğinden açılır.
+            </div>
+          </div>
+          <div class="threshold-badge">25.0 °C</div>
+        </div>
+      </div>
+
+      <!-- CARD 4: CANLI ETKİNLİK GÜNLÜĞÜ -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon">📜</div>
+            <div>
+              <h2>Canlı Etkinlik Günlüğü</h2>
+              <span>Sensör Tetiklemeleri & IR Komutları</span>
+            </div>
+          </div>
+          <button
+            style="background: none; border: none; color: var(--cyan); font-size: 12px; font-weight: 600; cursor: pointer;"
+            onclick="clearLogs()">Temizle</button>
+        </div>
+
+        <div class="log-container" id="log-list">
+          <div class="log-item">
+            <span class="log-time">Canlı</span>
+            <span class="log-icon">🚀</span>
+            <span class="log-text">Sistem başlatıldı, ESP32 ve NodeMCU dinleniyor...</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div>Yerel Ağ Dashboard Yayını • Port: <strong>3000</strong></div>
+      <div class="network-badge" onclick="copyUrl()">📱 Telefondan Açmak İçin: http://BILGISAYAR_IP_ADRESI:3000 (Kopyala)</div>
+    </footer>
+
+  </div>
+
+  <script>
+    let lastKlimaState = false;
+
+    // Web Audio Feedback (Hoparlörden hafif modern klik sesi)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 600, duration = 0.08) {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.value = freq;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) { }
+    }
+
+    // Klima Komutu Gönderme
+    function sendKlima(cmd) {
+      playBeep(880, 0.1);
+      fetch(`/api/klima?cmd=${cmd}`)
+        .then(res => res.json())
+        .then(data => {
+          updateKlimaUI(data.klima_power);
+        })
+        .catch(err => {
+          console.error("Klima Komut Hatası:", err);
+        });
+    }
+
+    function updateKlimaUI(isOn) {
+      const btn = document.getElementById('power-toggle-btn');
+      const badge = document.getElementById('klima-badge');
+      const txt = document.getElementById('power-status-txt');
+      const waves = document.getElementById('breeze-waves');
+
+      if (isOn) {
+        btn.classList.add('on');
+        badge.className = 'badge active';
+        badge.textContent = 'AÇIK (AKTİF)';
+        txt.textContent = 'KLİMA ÇALIŞIYOR';
+        txt.style.color = 'var(--cyan)';
+        waves.classList.add('active');
+      } else {
+        btn.classList.remove('on');
+        badge.className = 'badge inactive';
+        badge.textContent = 'KAPALI';
+        txt.textContent = 'KLİMA KAPALI';
+        txt.style.color = 'var(--text-muted)';
+        waves.classList.remove('active');
+      }
+    }
+
+    function updateDistanceUI(distCm) {
+      const distNum = document.getElementById('dist-number');
+      const distMm = document.getElementById('dist-mm');
+      const pointer = document.getElementById('track-pointer');
+      const gestureBox = document.getElementById('gesture-box');
+      const gestureIcon = document.getElementById('gesture-icon');
+      const gestureTitle = document.getElementById('gesture-title');
+      const gestureDesc = document.getElementById('gesture-desc');
+
+      if (distCm >= 999.0 || distCm < 0) {
+        distNum.textContent = '--';
+        distMm.textContent = '(Menzil Dışı)';
+        pointer.style.left = '100%';
+        gestureIcon.textContent = '⚪';
+        gestureTitle.textContent = 'Sensör Boşta';
+        gestureDesc.textContent = 'Sensör önünde herhangi bir nesne algılanmıyor.';
+        return;
+      }
+
+      distNum.textContent = distCm.toFixed(1);
+      distMm.textContent = `(${Math.round(distCm * 10)} mm)`;
+
+      // 0 - 50 cm skalasında yüzde hesapla (50 cm = 100%)
+      const pct = Math.min(100, Math.max(0, (distCm / 50.0) * 100));
+      pointer.style.left = `${pct}%`;
+
+      // Jest Bölge Değerlendirmesi
+      if (distCm > 0.5 && distCm < 10.0) {
+        gestureBox.style.borderColor = 'rgba(16, 185, 129, 0.6)';
+        gestureIcon.textContent = '✋';
+        gestureTitle.textContent = 'Yakın El Hareketi (< 10 cm)';
+        gestureTitle.style.color = 'var(--emerald)';
+        gestureDesc.textContent = 'Klima AÇMA tetikleme alanındasınız!';
+      } else if (distCm >= 20.0 && distCm <= 35.0) {
+        gestureBox.style.borderColor = 'rgba(244, 63, 94, 0.6)';
+        gestureIcon.textContent = '🖐️';
+        gestureTitle.textContent = '30 cm Uzak El Hareketi (20-35 cm)';
+        gestureTitle.style.color = 'var(--rose)';
+        gestureDesc.textContent = 'Klima KAPATMA tetikleme alanındasınız!';
+      } else {
+        gestureBox.style.borderColor = 'var(--card-border)';
+        gestureIcon.textContent = '📏';
+        gestureTitle.textContent = 'Nötr / Bekleme Alanı';
+        gestureTitle.style.color = 'var(--text-primary)';
+        gestureDesc.textContent = 'Komut tetiklenmiyor, normal mesafe takibi.';
+      }
+    }
+
+    function updateClimateUI(temp, hum) {
+      document.getElementById('temp-val').innerHTML = `${temp.toFixed(1)} <span style="font-size: 18px; color: var(--text-secondary);">°C</span>`;
+      document.getElementById('hum-val').innerHTML = `${hum.toFixed(1)} <span style="font-size: 18px; color: var(--text-secondary);">%</span>`;
+
+      const alertBadge = document.getElementById('temp-alert-badge');
+      if (temp >= 25.0) {
+        alertBadge.className = 'badge inactive';
+        alertBadge.textContent = '🔥 EŞİK AŞILDI (>25°C)';
+      } else {
+        alertBadge.className = 'badge active';
+        alertBadge.textContent = '❄️ İDEAL SICAKLIK';
+      }
+    }
+
+    function updateLogs(events) {
+      if (!events || events.length === 0) return;
+      const list = document.getElementById('log-list');
+      list.innerHTML = events.slice(0, 25).map(e => `
+        <div class="log-item">
+          <span class="log-time">${e.time}</span>
+          <span class="log-icon">${e.icon}</span>
+          <span class="log-text">${e.text}</span>
+        </div>
+      `).join('');
+    }
+
+    function clearLogs() {
+      document.getElementById('log-list').innerHTML = `
+        <div class="log-item">
+          <span class="log-time">Temiz</span>
+          <span class="log-icon">🧹</span>
+          <span class="log-text">Günlük temizlendi.</span>
+        </div>
+      `;
+    }
+
+    function copyUrl() {
+      const url = 'http://BILGISAYAR_IP_ADRESI:3000';
+      navigator.clipboard.writeText(url).then(() => {
+        alert('📋 Bağlantı kopyalandı:\n' + url + '\n\nTelefonunuzun tarayıcısına yapıştırıp açabilirsiniz!');
+      });
+    }
+
+    // Periyodik Durum Çekme (Her 800ms)
+    function fetchDashboardStatus() {
+      fetch('/api/status')
+        .then(res => res.json())
+        .then(data => {
+          // ESP32 Pill
+          const espDot = document.getElementById('esp32-dot');
+          if (data.esp32_online) {
+            espDot.className = 'pill-dot pulse';
+          } else {
+            espDot.className = 'pill-dot offline';
+          }
+
+          // NodeMCU Pill
+          const nodeDot = document.getElementById('nodemcu-dot');
+          const nodeTxt = document.getElementById('nodemcu-status-text');
+          if (data.nodemcu_online) {
+            nodeDot.className = 'pill-dot pulse';
+            nodeTxt.textContent = `Bağlı (${data.nodemcu_source || 'Aktif'})`;
+          } else {
+            nodeDot.className = 'pill-dot offline';
+            nodeTxt.textContent = 'Bağlantı Yok';
+          }
+
+          // Klima Power
+          if (data.klima_power !== undefined) {
+            if (data.klima_power !== lastKlimaState) {
+              playBeep(data.klima_power ? 700 : 350, 0.12);
+              lastKlimaState = data.klima_power;
+            }
+            updateKlimaUI(data.klima_power);
+          }
+
+          // Mesafe
+          if (data.distance !== undefined) {
+            updateDistanceUI(data.distance);
+          }
+
+          // Sıcaklık & Nem
+          if (data.temp !== undefined && data.humidity !== undefined) {
+            updateClimateUI(data.temp, data.humidity);
+          }
+
+          // Loglar
+          if (data.events) {
+            updateLogs(data.events);
+          }
+        })
+        .catch(err => console.log('Sunucu aranıyor...'));
+    }
+
+    // Başlat
+    fetchDashboardStatus();
+    setInterval(fetchDashboardStatus, 800);
+  </script>
+</body>
+
+</html>
+
